@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imposter party game</title>
+<meta name="claude:search" content="A pass-the-phone party word game for 3 to 12 players. Everyone privately sees the same secret word except the imposter, then the group gives clues, votes and unmasks. Drawn as a flock of sheep at sunset with a wolf in disguise. Also known as Imposter, Undercover, Chameleon, Spyfall or social deduction word game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--field:#0c4a45;--deep:#07332f;--wool:#fff4e2;--sun:#ffd45e;--red:#ec3f4b;--ink:#17201f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--wool);font:600 17px/1.5 Nunito,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column}
+h1,h2,.big,.go{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,8vw,60px)}h2{font-size:24px}h1:focus{outline:0}
+p{margin:6px 0 0;max-width:60ch}
+.stage{position:relative;isolation:isolate;overflow:hidden;color:var(--ink);text-align:center;padding:26px 16px 18px;min-height:min(46vh,430px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;background:#ff9d72}
+.stage>.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stage p{font-weight:800;margin-inline:auto}
+.flock{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;width:100%;max-width:860px}
+.flock>*{width:clamp(84px,17vw,124px);color:var(--wool);text-align:center}
+.flock svg,.solo svg{display:block;width:100%;height:auto}
+.flock b{display:block;font-weight:800;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.flock b,.flock small{background:var(--deep);color:var(--wool);border-radius:9px;padding:3px 6px}.flock small{display:block;font-size:14px;line-height:1.2;border-radius:0 0 9px 9px;margin-top:-4px}
+.herd{display:flex;align-items:flex-end;justify-content:center;width:min(100%,680px)}
+.herd svg{flex:1 1 0;margin-inline:-9px}.herd svg.boss{flex:2.3 1 0;z-index:1;margin-bottom:-12px}
+.solo{width:clamp(150px,34vw,220px)}
+.panel{flex:1;width:100%;max-width:980px;margin:auto;padding:24px 16px 30px}
+.mid{text-align:center;display:grid;justify-items:center;align-content:start;gap:16px;max-width:600px}
+.cols{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cols section{display:grid;gap:14px;align-content:start}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px;padding:8px 16px;background:var(--deep);font-weight:800}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.go{background:var(--red);color:#fff;font-size:24px;min-height:60px;padding:12px 32px;border-radius:18px;box-shadow:0 5px 0 #98202b;width:100%;max-width:440px}
+.go{background:#d42f3c}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #98202b}
+.link{background:none;text-decoration:underline;text-underline-offset:4px}
+.bar{position:sticky;bottom:0;padding:14px 16px 20px;background:var(--field);text-align:center;border-top:2px solid var(--deep)}
+.row{display:flex;gap:8px;align-items:center}.row i{flex:none;width:18px;height:18px;border-radius:50%}
+.row span{flex:none;min-width:44px;text-align:right;font-size:14px}
+input,textarea{width:100%;font-size:17px;background:var(--deep);border:0;border-radius:12px;padding:10px 14px;min-height:44px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.x{flex:none;width:44px;padding:0;font-size:22px}
+.card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;width:100%;min-height:210px;border-radius:26px;background:var(--wool);color:var(--ink);display:grid;place-content:center;gap:8px;padding:22px;box-shadow:0 7px 0 #cdb996}
+.card:hover{filter:none}.card *{pointer-events:none}
+.big{display:block;font-size:clamp(34px,8vw,48px);overflow-wrap:anywhere}
+.clock{font-size:clamp(72px,18vw,112px);font-variant-numeric:tabular-nums}
+.pick{padding:4px;background:none;border-radius:18px}.pick[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.stage.night{background:#33305e;color:var(--wool)}
+summary{cursor:pointer;min-height:44px;font-weight:800;padding-block:8px}
+#msg{color:var(--sun);margin:0 auto 8px}#msg:empty{margin:0}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.12) rotate(4deg)}}
+.pop svg{animation:pop .5s ease-out}
+@media(prefers-reduced-motion:reduce){.pop svg{animation:none}}
+</style></head><body><main id="app"><noscript>This game needs JavaScript.</noscript></main>
+<script>
+{
+const CATS={
+Food:'Pizza,Sushi,Pancakes,Popcorn,Ice cream,Spaghetti,Watermelon,Burger,Chocolate,Taco,Omelette,Pineapple,Croissant,Curry,Doughnut,Avocado,Cheese,Soup,Mango,Honey,Noodles,Salad,French fries,Birthday cake',
+Animals:'Penguin,Elephant,Octopus,Giraffe,Shark,Kangaroo,Owl,Crocodile,Butterfly,Camel,Hedgehog,Dolphin,Peacock,Turtle,Bat,Gorilla,Flamingo,Snake,Bee,Polar bear,Sloth,Parrot,Zebra,Jellyfish',
+Places:'Airport,Beach,Library,Hospital,Museum,Cinema,Supermarket,Desert,Castle,Zoo,School,Gym,Lighthouse,Train station,Casino,Volcano,Campsite,Prison,Farm,Waterfall,Hotel,Theme park,Submarine,Space station',
+Jobs:'Firefighter,Dentist,Pilot,Chef,Teacher,Detective,Magician,Farmer,Astronaut,Plumber,Judge,Hairdresser,Lifeguard,Photographer,Surgeon,Clown,Librarian,Taxi driver,Architect,Spy,Baker,Referee,Vet,Tour guide',
+'At home':'Umbrella,Toothbrush,Mirror,Pillow,Fridge,Candle,Scissors,Ladder,Washing machine,Remote control,Alarm clock,Vacuum cleaner,Backpack,Kettle,Blanket,Light bulb,Key,Sofa,Shower,Microwave,Doorbell,Curtains,Hammer,Bathtub',
+Activities:'Surfing,Karaoke,Fishing,Skydiving,Chess,Yoga,Bowling,Camping,Ice skating,Gardening,Boxing,Painting,Rock climbing,Dancing,Golf,Scuba diving,Knitting,Juggling,Tennis,Cycling,Skiing,Basketball,Baking,Hide and seek',
+'Stories and myths':'Vampire,Mermaid,Dragon,Cinderella,Robin Hood,Zombie,Pinocchio,Unicorn,Sherlock Holmes,Dracula,Aladdin,Medusa,Peter Pan,Werewolf,Genie,Frankenstein,King Arthur,Tooth fairy,Bigfoot,Pirate,Time machine,Treasure map,Snow White,Ghost'};
+const COL=['#ec3f4b','#3fa7e0','#ffd45e','#a26be0','#ff8a3c','#37b98a','#f57fb5','#2f5fc4','#b8d93f','#b0683c','#8fe3e8','#e8e8f4'];
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.floor(Math.random()*n);
+const KEY='imposter-flock';
+let S={view:'setup',players:['Player 1','Player 2','Player 3','Player 4'].map((name,i)=>({id:i,name,score:0})),next:4,cats:['Food','Animals','Places'],own:'',wolves:1,hint:true,mins:3,used:[],r:null};
+const save=()=>{try{const{r,view,...k}=S;localStorage.setItem(KEY,JSON.stringify(k))}catch{}};
+const nm=p=>p.name.trim()||'Player '+(S.players.indexOf(p)+1);
+const by=id=>S.players.find(p=>p.id===id);
+const maxW=()=>Math.floor((S.players.length-1)/2);
+const colour=p=>COL[p.id%COL.length];
+const ownWords=()=>[...new Set(S.own.split('\n').map(w=>w.trim()).filter(Boolean))];
+
+let uid=0;
+const beast=(scarf,wolf,cls='')=>{const u='w'+uid++;const wool='M22 66C8 60 12 42 26 42C26 26 46 20 56 30C66 18 88 22 90 38C106 38 112 56 100 66C108 80 94 94 82 88C74 100 54 100 46 90C32 98 14 84 22 66Z';
+return `<svg class="${cls}" viewBox="0 0 120 124" aria-hidden="true"><ellipse cx="62" cy="116" rx="44" ry="6" fill="#07332f" opacity=".55"/>
+${wolf?'<path d="M96 72C120 70 122 44 112 32C112 48 100 50 92 60Z" fill="#6d7391"/><path d="M112 32C122 44 120 58 112 66C114 54 110 48 112 32Z" fill="#454b69"/>':''}
+<path d="M38 84h11v30H38zM74 84h11v30H74z" fill="${wolf?'#6d7391':'#3b3038'}"/><path d="M45 84h4v30h-4zM81 84h4v30h-4z" fill="${wolf?'#454b69':'#241c24'}"/>
+<clipPath id="${u}"><path d="${wool}"/></clipPath><path d="${wool}" fill="#fff4e2"/><g clip-path="url(#${u})"><path d="M10 74C40 90 84 86 96 34L124 40V110H10Z" fill="#e3cdb0"/><path d="M28 48q7-8 14 0M52 40q7-8 14 0M80 50q6-7 12 0M80 74q6-7 12 0" fill="none" stroke="#cdb08c" stroke-width="3" stroke-linecap="round"/></g>
+${wolf?`<path d="M36 46L34 14L54 34ZM84 46L86 14L66 34Z" fill="#6d7391"/><path d="M40 36L39 23L48 33ZM80 36L81 23L72 33Z" fill="#f3a0a0"/><path d="M34 48C36 30 84 30 86 48C86 62 76 82 60 82C44 82 34 62 34 48Z" fill="#6d7391"/><path d="M60 35C80 35 86 42 86 48C86 62 76 82 60 82C74 70 74 48 60 35Z" fill="#565c7c"/><path d="M46 60C50 52 70 52 74 60C74 72 68 80 60 80C52 80 46 72 46 60Z" fill="#d5d8e6"/><path d="M53 57h14l-7 8Z" fill="#17201f"/><path d="M49 68q11 8 22 0" fill="none" stroke="#17201f" stroke-width="2.5"/><path d="M52 70l3 6 3-4ZM62 72l3 4 3-6Z" fill="#fff"/><path d="M42 44l13 6q-9 6-13-6ZM78 44l-13 6q9 6 13-6Z" fill="#ffd45e"/><circle cx="49" cy="48.500" r="2" fill="#17201f"/><circle cx="71" cy="48.500" r="2" fill="#17201f"/>`
+:`<path d="M42 48C28 42 24 50 27 56C34 60 40 58 44 54ZM78 48C92 42 96 50 93 56C86 60 80 58 76 54Z" fill="#3b3038"/><path d="M42 44C42 32 78 32 78 44C80 62 72 80 60 80C48 80 40 62 42 44Z" fill="#4b3d47"/><path d="M62 35C76 35 78 40 78 44C80 62 72 80 60 80C70 68 72 48 62 35Z" fill="#33283a"/><path d="M40 42C38 28 52 24 60 29C70 23 82 30 80 42C72 46 66 38 60 43C52 38 46 47 40 42Z" fill="#fff4e2"/><circle cx="51" cy="54" r="5.500" fill="#fff"/><circle cx="69" cy="54" r="5.500" fill="#fff"/><circle cx="52" cy="55" r="2.600" fill="#17201f"/><circle cx="68" cy="55" r="2.600" fill="#17201f"/><path d="M55 69q5 4 10 0" fill="none" stroke="#f3a0a0" stroke-width="2.500" stroke-linecap="round"/>`}
+<path d="M42 80Q60 94 78 80L80 88Q60 102 40 88Z" fill="${scarf}"/><path d="M68 90l10-2 3 18-10 2Z" fill="${scarf}"/><path d="M68 90l10-2 .6 4-10 2.500Z" fill="#17201f" opacity=".25"/></svg>`};
+const sky=n=>`<svg class="sky" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${n?'#33305e':'#ff9d72'}"/><stop offset="1" stop-color="${n?'#7a4f86':'#ffdc8a'}"/></linearGradient></defs><path fill="url(#g)" d="M0 0h800v400H0z"/><circle cx="${n?610:400}" cy="${n?80:196}" r="${n?42:108}" fill="${n?'#fff4e2':'#fff0b8'}"/>${n?'<circle cx="628" cy="70" r="36" fill="#3d3768"/>':'<path d="M60 96q20-26 46-10q26-24 50 6q30 0 30 18H40q0-14 20-14ZM600 74q18-22 42-8q24-20 44 6q26 0 26 16H584q0-14 16-14Z" fill="#ffc79a"/>'}<path d="M0 250Q130 180 270 236T540 214T800 236V400H0Z" fill="${n?'#4b4676':'#d97b6c'}"/><path d="M0 282Q200 212 420 270T800 250V400H0Z" fill="#25706a"/><path d="M120 270l22-54 22 54ZM150 274l17-44 17 44ZM664 262l22-58 22 58Z" fill="#175751"/><path d="M0 312Q260 256 520 302T800 292V400H0Z" fill="#0c4a45"/></svg>`;
+const stage=(h,sub,body,n)=>`<header class="stage ${n?'night':''}">${sky(n)}<div><h1 tabindex="-1">${h}</h1>${sub?`<p>${sub}</p>`:''}</div>${body}</header>`;
+const stop='<button class="link" data-a="home">End this round</button>';
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const left=()=>S.r.end?Math.max(0,Math.ceil((S.r.end-Date.now())/1000)):S.r.left;
+
+const V={
+setup(){const p=S.players,m=maxW();S.wolves=Math.max(1,Math.min(S.wolves,m));const side=p.slice(0,6),h=Math.ceil(side.length/2);
+return stage('Imposter','One word. One of you is bluffing.',`<div class="herd">${side.slice(0,h).map(x=>beast(colour(x))).join('')}${beast('#ec3f4b',1,'boss')}${side.slice(h).map(x=>beast(colour(x))).join('')}</div>`)
++`<div class="panel cols"><section><h2>${p.length} players</h2><ul>${p.map((x,i)=>`<li class="row"><i style="background:${colour(x)}"></i><input id="n${x.id}" data-name="${x.id}" maxlength="16" autocomplete="off" aria-label="Name of player ${i+1}" value="${esc(x.name)}">${x.score?`<span>${x.score} pt${x.score>1?'s':''}</span>`:''}<button class="x" data-a="del" data-v="${x.id}" aria-label="Remove ${esc(nm(x))}" ${p.length<4?'disabled':''}>×</button></li>`).join('')}</ul>
+<div class="chips"><button data-a="add" ${p.length>11?'disabled':''}>Add player</button>${p.some(x=>x.score)?'<button data-a="zero">Reset scores</button>':''}</div></section>
+<section><h2>Words from</h2><div class="chips">${Object.keys(CATS).map(c=>`<button data-a="cat" data-v="${c}" aria-pressed="${S.cats.includes(c)}">${c}</button>`).join('')}</div>
+<details ${S.own?'open':''}><summary>Add your own words</summary><textarea id="own" rows="4" aria-label="Your own words, one per line" placeholder="One per line: friends, in-jokes, places">${esc(S.own)}</textarea></details>
+<div class="set"><h2>Imposters</h2><div class="chips">${[1,2,3,4,5].filter(n=>n<=m).map(n=>`<button data-a="wolves" data-v="${n}" aria-pressed="${S.wolves===n}">${n}</button>`).join('')}</div></div>
+<div class="set"><h2>Timer</h2><div class="chips">${[2,3,5,8].map(n=>`<button data-a="mins" data-v="${n}" aria-pressed="${S.mins===n}">${n} min</button>`).join('')}</div></div>
+<div class="set"><h2>Imposter sees the category</h2><button data-a="hint" aria-pressed="${S.hint}">${S.hint?'Yes':'No'}</button></div></section>
+<section><h2>How a round works</h2><p>Pass the phone round. Everyone sees the same secret word, except the imposter.</p><p>Take turns giving a one-word clue: enough to show you know, not so much that the imposter works it out.</p><p>Then vote. A caught imposter gets one guess at the word to steal the win.</p><p>Flock win: 1 point each. Imposter win: 2 points each.</p></section></div>
+<div class="bar"><p id="msg" role="status"></p><button class="go" data-a="start">Deal the word</button></div>`},
+deal(){const r=S.r,p=by(r.again??r.order[r.i]);return stage(esc(nm(p)),'Take the phone. Everyone else, look away.',`<div class="solo">${beast(colour(p))}</div>`)
++`<div class="panel mid"><button class="card" id="card"><span class="big">Hold to peek</span><span>Let go to hide it again</span></button><button class="go" data-a="seen" id="seen" disabled>${r.again!=null?'Back to the clues':r.i<r.order.length-1?'Hide and pass on':'Everyone has seen it'}</button>${stop}</div>`},
+talk(){const r=S.r;return stage('Give your clues',`${esc(nm(by(r.first)))} goes first, then follow this order.`,flock(turns()))
++`<div class="panel mid"><div class="big clock" id="clock" role="timer">${fmt(left())}</div><p id="late" role="status">${left()?'':'Time is up. Vote now.'}</p><div class="chips" style="justify-content:center"><button data-a="pause" id="pause">${r.end?'Pause':'Resume'}</button><button data-a="more">Add 1 minute</button></div><button class="go" data-a="vote">Vote</button>
+<details><summary>Forgot your word?</summary><div class="chips" style="justify-content:center">${turns().map(p=>`<button data-a="again" data-v="${p.id}">${esc(nm(p))}</button>`).join('')}</div></details>${stop}</div>`},
+vote(){const r=S.r,n=r.wolves.length;return stage(n>1?`Who are the ${n} imposters?`:'Who is the imposter?','Count to three and all point. Then tap whoever got the most votes.',`<div class="flock">${S.players.map(p=>`<button class="pick" data-a="pick" data-v="${p.id}" aria-pressed="${r.pick.includes(p.id)}">${beast(colour(p))}<b>${esc(nm(p))}</b></button>`).join('')}</div>`,1)
++`<div class="panel mid"><button class="go" data-a="unmask" ${r.pick.length===n?'':'disabled'}>${r.pick.length===n?'Unmask '+(n>1?'them':esc(nm(by(r.pick[0])))):`Choose ${n-r.pick.length} ${r.pick.length?'more':n>1?'players':'player'}`}</button><button data-a="split">We can’t agree</button><button class="link" data-a="back">Back to the clues</button></div>`},
+steal(){const r=S.r,n=r.wolves.length;return stage(n>1?'Wolves caught!':'Wolf caught!',`${names(r.wolves)} ${n>1?'were':'was'} bluffing.`,`<div class="flock pop">${r.wolves.map(id=>`<div>${beast(colour(by(id)),1)}<b>${esc(nm(by(id)))}</b></div>`).join('')}</div>`,1)
++`<div class="panel mid"><h2>One last chance: say the secret word out loud</h2><p>Agree on the guess before you check it.</p>${r.shown?`<div><p>The word was</p><span class="big">${esc(r.word)}</span></div><button class="go" data-a="end" data-v="wolf">They got it right</button><button data-a="end" data-v="flock">They got it wrong</button>`:'<button class="go" data-a="show">Check the word</button>'}</div>`},
+done(){const r=S.r,w=r.win==='wolf',n=r.wolves.length;return stage(w?(n>1?'The imposters win':'The imposter wins'):'The flock wins',r.why,`<div class="flock pop">${S.players.map(p=>`<div>${beast(colour(p),r.wolves.includes(p.id))}<b>${esc(nm(p))}</b><small>${p.score} point${p.score===1?'':'s'}</small></div>`).join('')}</div>`,w)
++`<div class="panel mid"><div><p>The word was</p><span class="big">${esc(r.word)}</span></div><button class="go" data-a="start">Next round</button><button data-a="home">Change players or words</button><p id="msg" role="status"></p></div>`}
+};
+const names=ids=>ids.map(i=>esc(nm(by(i)))).join(' and ');
+const turns=()=>{const i=S.players.findIndex(p=>p.id===S.r.first);return[...S.players.slice(i),...S.players.slice(0,i)]};
+const flock=ps=>`<div class="flock">${ps.map(p=>`<div>${beast(colour(p))}<b>${esc(nm(p))}</b></div>`).join('')}</div>`;
+
+const render=(focus)=>{app.innerHTML=V[S.view]();save();if(S.view==='deal')wire();if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}};
+const go=v=>{S.view=v;render(1)};
+const wire=()=>{const c=$('#card'),r=S.r,id=r.again??r.order[r.i],wolf=r.wolves.includes(id),front=c.innerHTML;let open=false;
+const show=()=>{if(open)return;open=true;$('#seen').disabled=false;
+c.innerHTML=wolf?`<span>You are</span><span class="big">The imposter</span><span>${S.hint?'Category: '+esc(r.cat):'Listen hard and blend in'}</span>`:`<span>The word is</span><span class="big">${esc(r.word)}</span><span>Category: ${esc(r.cat)}</span>`};
+const hide=()=>{if(open){open=false;c.innerHTML=front}};
+c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch{}show()};c.onpointerup=c.onpointercancel=c.onlostpointercapture=c.onblur=hide;
+c.oncontextmenu=e=>e.preventDefault();
+c.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show()}};c.onkeyup=hide;
+c.onclick=e=>{if(e.detail===0&&!e.pointerType)open?hide():show()}};
+const say=t=>{const m=$('#msg');if(m)m.textContent=t};
+const end=(win,why)=>{const r=S.r;if(r.win)return;r.win=win;r.why=why;S.players.forEach(p=>{const w=r.wolves.includes(p.id);if(win==='wolf'&&w)p.score+=2;if(win==='flock'&&!w)p.score++});go('done')};
+const A={
+add(){const id=S.next++;let n=S.players.length+1;while(S.players.some(p=>p.name==='Player '+n))n++;
+const free=[...COL.keys()].find(k=>!S.players.some(p=>p.id%COL.length===k));const nid=free==null?id:Math.ceil(id/COL.length)*COL.length+free;S.next=nid+1;
+S.players.push({id:nid,name:'Player '+n,score:0});render();$('#n'+nid).select()},
+del(v){S.players=S.players.filter(p=>p.id!==+v);render();$('[data-a=add]').focus()},
+zero(){S.players.forEach(p=>p.score=0);render()},
+cat(v){S.cats=S.cats.includes(v)?S.cats.filter(c=>c!==v):[...S.cats,v]},
+wolves(v){S.wolves=+v},mins(v){S.mins=+v},hint(){S.hint=!S.hint},
+start(){const all=[...S.cats.flatMap(c=>CATS[c].split(',').map(w=>[w,c])),...ownWords().map(w=>[w,'Your own words'])];
+if(!all.length)return say('Pick at least one word category, or add your own words.');
+let pool=all.filter(([w])=>!S.used.includes(w));if(!pool.length){S.used=S.used.filter(u=>!all.some(([w])=>w===u));pool=all}
+const[word,cat]=pool[rnd(pool.length)];S.used.push(word);
+const ids=S.players.map(p=>p.id),bag=[...ids],wolves=[];for(let i=0;i<S.wolves;i++)wolves.push(bag.splice(rnd(bag.length),1)[0]);
+S.r={word,cat,wolves,order:ids,i:0,first:ids[rnd(ids.length)],pick:[],left:S.mins*60,end:0,again:null};go('deal')},
+seen(){const r=S.r;if(r.again!=null){r.again=null;return go('talk')}if(++r.i<r.order.length)return go('deal');r.end=Date.now()+r.left*1000;go('talk')},
+again(v){S.r.again=+v;go('deal')},
+pause(){const r=S.r;r.left=left();r.end=r.end?0:Date.now()+r.left*1000;tick();$('#pause').textContent=r.end?'Pause':'Resume'},
+more(){const r=S.r;r.left=left()+60;if(r.end)r.end=Date.now()+r.left*1000;tick()},
+vote(){const r=S.r;r.left=left();r.end=0;r.pick=[];go('vote')},
+back(){S.r.end=Date.now()+S.r.left*1000;go('talk')},
+pick(v){const r=S.r,id=+v;if(r.pick.includes(id))r.pick=r.pick.filter(x=>x!==id);else r.pick=[...r.pick,id].slice(-r.wolves.length)},
+unmask(){const r=S.r;if(r.pick.every(id=>r.wolves.includes(id)))return go('steal');const inn=r.pick.filter(id=>!r.wolves.includes(id));end('wolf',`${names(inn)} ${inn.length>1?'were':'was'} innocent. It was ${names(r.wolves)}.`)},
+split(){end('wolf',`Nobody was unmasked. It was ${names(S.r.wolves)}.`)},
+show(){S.r.shown=true;render()},
+end(v){end(v,v==='wolf'?`${names(S.r.wolves)} got caught, but guessed the word.`:`${names(S.r.wolves)} got caught and missed the word.`)},
+home(){S.r=null;go('setup')}
+};
+const tick=()=>{if(S.view!=='talk')return;const t=left(),c=$('#clock');if(!c)return;c.textContent=fmt(t);const m=t?'':'Time is up. Vote now.',l=$('#late');if(l.textContent!==m)l.textContent=m};
+setInterval(tick,250);
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const{a,v}=b.dataset;A[a](v);
+if(['cat','wolves','mins','hint','pick','zero'].includes(a)){const y=scrollY;render();scrollTo(0,y);[...app.querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.v===v)?.focus({preventScroll:true})}});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.name)by(+t.dataset.name).name=t.value;if(t.id==='own')S.own=t.value;save()});
+app.addEventListener('focusin',e=>{if(e.target.dataset?.name&&/^Player \d+$/.test(e.target.value))e.target.select()});
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const start=d=>{if(d?.S)S=d.S;render()};
+const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
